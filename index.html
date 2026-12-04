@@ -357,7 +357,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
   function renderOnderhoud() {
     const regels = data.onderhoud
       .map((r, i) => ({ ...r, _i: i }))
-      .reverse()
+      .sort((a, b) => (b.datum || '').localeCompare(a.datum || ''))
       .map(r => `
         <tr>
           <td>${esc(r.datum)}</td>

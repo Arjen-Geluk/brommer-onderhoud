@@ -181,7 +181,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
       <tr><th>Datum</th><th>Brandstof</th><th class="r">Km</th><th class="r">Liter</th><th class="r">€/l</th><th class="r">Totaal</th><th class="r">Gereden</th><th class="r">L/100 km</th></tr>
       ${tankRegels || '<tr><td colspan="8" class="leeg">Nog geen tankbeurten.</td></tr>'}`;
 
-    const onderhoudRegels = [...onderhoud].sort((a, b) => b.datum.localeCompare(a.datum)).map(o => `
+    const onderhoudRegels = [...onderhoud].sort((a, b) => (b.datum || '').localeCompare(a.datum || '')).map(o => `
       <tr>
         <td>${datum(o.datum)}</td>
         <td class="r">${n(o.km, 0)}</td>
