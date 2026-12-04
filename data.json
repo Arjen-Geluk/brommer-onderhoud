@@ -48,8 +48,22 @@
       "datum": "2026-03-13",
       "km": 580,
       "soort": "Wijziging",
-      "omschrijving": "Wissel naar 70cc: cilinderset met zuiger & pakking (199,02); ECU Mash Fifty Euro 5 70cc (308,75); kleppen stelsleutel 9 mm (17,05); voelermaatjes 13-delig (9,45). Totaal incl. btw 534.27.",
-      "kosten": 534.27
+      "omschrijving": "Wissel naar 70cc, onderdeel 1: cilinder upgrade met cilinderset met zuiger & pakking (199,02), kleppen stelsleutel 9 mm (17,05) en voelermaatjes 13-delig (9,45). Totaal incl. btw 225.52.",
+      "kosten": 225.52
+    },
+    {
+      "datum": "2026-03-13",
+      "km": 580,
+      "soort": "Wijziging",
+      "kosten": 308.75,
+      "omschrijving": "Wissel naar 70cc, onderdeel 2: ECU Mash Fifty Euro 5 70cc (308,75). Totaal incl. btw 308.75."
+    },
+    {
+      "datum": "2026-03-13",
+      "km": 580,
+      "soort": "Wijziging",
+      "kosten": 64.7,
+      "omschrijving": "Wissel naar 70cc, onderdeel 3: tandwielen en ketting set (55,80), tandwiel borgplaatje voortan (2,95), verzending (5,95; bestelling 101062 bij taktwinkel.nl van 10-03-2026). Totaal incl. btw 64.70."
     }
   ]
 }
