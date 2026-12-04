@@ -36,6 +36,13 @@
       "soort": "Onderhoud",
       "omschrijving": "Onderhoudsbeurt bij 2500 km (datum en details nog aan te vullen)",
       "kosten": 0
+    },
+    {
+      "datum": "2026-02-11",
+      "km": 40,
+      "soort": "Aanschaf",
+      "omschrijving": "Aanschaf brommer",
+      "kosten": 2260
     }
   ]
 }
