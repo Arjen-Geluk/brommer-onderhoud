@@ -183,6 +183,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
     const tankRegels = rijen.map(r => `
       <tr>
         <td>${datum(r.datum)}</td>
+        <td>${esc(r.brandstof || '–')}</td>
         <td class="r">${n(r.km, 0)}</td>
         <td class="r">${n(r.liter)}</td>
         <td class="r">${n(r.prijs, 3)}</td>
@@ -191,8 +192,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
         <td class="r">${n(r.l100, 1)}</td>
       </tr>`).join('');
     $('tank').innerHTML = `
-      <tr><th>Datum</th><th class="r">Km</th><th class="r">Liter</th><th class="r">€/l</th><th class="r">Totaal</th><th class="r">Gereden</th><th class="r">L/100 km</th></tr>
-      ${tankRegels || '<tr><td colspan="7" class="leeg">Nog geen tankbeurten.</td></tr>'}`;
+      <tr><th>Datum</th><th>Brandstof</th><th class="r">Km</th><th class="r">Liter</th><th class="r">€/l</th><th class="r">Totaal</th><th class="r">Gereden</th><th class="r">L/100 km</th></tr>
+      ${tankRegels || '<tr><td colspan="8" class="leeg">Nog geen tankbeurten.</td></tr>'}`;
 
     const onderhoudRegels = [...onderhoud].sort((a, b) => b.datum.localeCompare(a.datum)).map(o => `
       <tr>

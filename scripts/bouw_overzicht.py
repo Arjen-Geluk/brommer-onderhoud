@@ -39,7 +39,7 @@ wb = Workbook()
 # Tanken: formules, zodat het literprijs en het verbruik in Excel zelf worden berekend
 ws = wb.active
 ws.title = "Tanken"
-kop(ws, ["Datum", "Km-stand", "Liter", "Tankkosten €", "€ per liter", "Km sinds vorige", "L/100 km"])
+kop(ws, ["Datum", "Km-stand", "Liter", "Tankkosten €", "€ per liter", "Km sinds vorige", "L/100 km", "Brandstof"])
 tanken = sorted(data.get("tanken", []), key=lambda t: t["km"])
 for i, t in enumerate(tanken):
     r = i + 2
@@ -53,6 +53,7 @@ for i, t in enumerate(tanken):
         f'=IF(C{r}>0,D{r}/C{r},"")',
         f"=B{r}-B{r-1}" if i > 0 else None,
         f'=IF(F{r}>0,C{r}/F{r}*100,"")' if i > 0 else None,
+        t.get("brandstof", ""),
     ])
 laatste = max(len(tanken) + 1, 2)
 ws["I1"] = "Samenvatting"
@@ -71,7 +72,7 @@ for rij in range(2, laatste + 1):
     ws[f"G{rij}"].number_format = "0.0"
 ws["J4"].number_format = "€ #,##0.00"
 ws["J5"].number_format = "0.0"
-breedtes(ws, [12, 12, 10, 14, 12, 16, 12, 2, 24, 14])
+breedtes(ws, [12, 12, 10, 14, 12, 16, 12, 12, 24, 14])
 
 # Onderhoud
 ws = wb.create_sheet("Onderhoud")

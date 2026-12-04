@@ -88,6 +88,13 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       <form id="tankForm">
         <label>Datum<input type="date" id="t-datum" required></label>
         <label>Km-stand<input type="number" id="t-km" min="0" required></label>
+        <label>Brandstof
+          <select id="t-brandstof">
+            <option>Euro 5</option>
+            <option>Euro 98</option>
+            <option>EcoMaxx 4</option>
+          </select>
+        </label>
         <label>Liters<input type="number" id="t-liter" step="0.01" min="0" required></label>
         <label>Tankkosten (€)<input type="number" id="t-kosten" step="0.01" min="0"></label>
         <button class="primair" type="submit">Opslaan</button>
@@ -322,6 +329,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     const regels = rijen.slice().reverse().map(r => `
       <tr>
         <td>${esc(r.datum)}</td>
+        <td>${esc(r.brandstof || '–')}</td>
         <td class="r">${fmt(r.km, 0)}</td>
         <td class="r">${fmt(r.liter)}</td>
         <td class="r">${fmt(r.prijs, 3)}</td>
@@ -332,8 +340,8 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       </tr>`).join('');
 
     $('tankTabel').innerHTML = `
-      <tr><th>Datum</th><th class="r">Km-stand</th><th class="r">Liter</th><th class="r">€/liter</th><th class="r">Totaal €</th><th class="r">Km sinds vorige</th><th class="r">L/100 km</th><th></th></tr>
-      ${regels || '<tr><td colspan="8">Nog geen tankbeurten.</td></tr>'}`;
+      <tr><th>Datum</th><th>Brandstof</th><th class="r">Km-stand</th><th class="r">Liter</th><th class="r">€/liter</th><th class="r">Totaal €</th><th class="r">Km sinds vorige</th><th class="r">L/100 km</th><th></th></tr>
+      ${regels || '<tr><td colspan="9">Nog geen tankbeurten.</td></tr>'}`;
   }
 
   function voegTankToe(e) {
@@ -341,6 +349,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     const t = {
       datum: $('t-datum').value,
       km: +$('t-km').value,
+      brandstof: $('t-brandstof').value,
       liter: +$('t-liter').value,
       kosten: +$('t-kosten').value || 0
     };
@@ -459,6 +468,8 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
   function vulDefaults() {
     $('t-datum').value = vandaag();
     $('t-km').value = data.km;
+    const laatsteTank = data.tanken[data.tanken.length - 1];
+    if (laatsteTank && laatsteTank.brandstof) $('t-brandstof').value = laatsteTank.brandstof;
     $('o-datum').value = vandaag();
     $('o-km').value = data.km;
   }
