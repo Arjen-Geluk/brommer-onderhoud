@@ -71,6 +71,14 @@
       "soort": "Profielmeting",
       "omschrijving": "Profielmeting: 7 mm (eerste meting, bij aanschaf)",
       "kosten": 0
+    },
+    {
+      "datum": "2026-02-11",
+      "km": 40,
+      "soort": "Sprocket-change",
+      "omschrijving": "Aanschaf",
+      "kosten": 0,
+      "verhouding": "Standaard"
     }
   ],
   "tandwielverhouding": "Spd2"
