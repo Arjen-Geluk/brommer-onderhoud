@@ -3,10 +3,10 @@
   "tanken": [],
   "onderhoud": [
     {
-      "datum": "",
+      "datum": "2026-03-10",
       "km": 580,
       "soort": "Onderhoud",
-      "omschrijving": "Onderhoudsbeurt bij 580 km (datum en details nog aan te vullen)",
+      "omschrijving": "Onderhoudsbeurt bij 580 km (details nog aan te vullen)",
       "kosten": 0
     },
     {
