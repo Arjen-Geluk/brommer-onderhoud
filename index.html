@@ -335,6 +335,41 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       ${regels || '<tr><td colspan="9">Nog geen tankbeurten.</td></tr>'}`;
   }
 
+  // Controles bij invoer: waarschuwen, en de gebruiker kan toch opslaan
+  const AANSCHAF = '2026-02-11';
+  const datumNl = s => { const [j, m, d] = s.split('-'); return `${d}-${m}-${j}`; };
+
+  function datumWaarschuwingen(datum) {
+    const w = [];
+    if (!datum) return w;
+    if (datum > vandaag()) w.push('De datum ligt in de toekomst.');
+    if (datum < AANSCHAF) w.push('De datum ligt vóór de aanschaf van de brommer (11-02-2026).');
+    return w;
+  }
+
+  function tankWaarschuwingen(t) {
+    const w = datumWaarschuwingen(t.datum);
+    if (data.tanken.length) {
+      const maxKm = Math.max(...data.tanken.map(x => x.km));
+      const laatsteDatum = data.tanken.map(x => x.datum).sort().pop();
+      if (t.km < maxKm) w.push(`De km-stand (${t.km}) is lager dan bij de vorige tankbeurt (${maxKm}).`);
+      else if (t.km - maxKm > 1000) w.push(`Er zijn ${t.km - maxKm} km gereden sinds de vorige tankbeurt. Klopt de km-stand?`);
+      if (t.datum && laatsteDatum && t.datum < laatsteDatum) w.push(`De datum ligt vóór de vorige tankbeurt (${datumNl(laatsteDatum)}).`);
+    }
+    return w;
+  }
+
+  function onderhoudWaarschuwingen(o) {
+    const w = datumWaarschuwingen(o.datum);
+    if (o.km && o.km < data.km) w.push(`De km-stand (${o.km}) is lager dan de huidige km-stand (${data.km}).`);
+    return w;
+  }
+
+  function bevestigWaarschuwingen(w) {
+    if (!w.length) return true;
+    return confirm('Let op:\n\n- ' + w.join('\n- ') + '\n\nToch opslaan?');
+  }
+
   function voegTankToe(e) {
     e.preventDefault();
     const t = {
@@ -345,6 +380,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       kosten: +$('t-kosten').value || 0
     };
     if (!(t.km > 0 && t.liter > 0)) return alert('Vul een km-stand en liters in.');
+    if (!bevestigWaarschuwingen(tankWaarschuwingen(t))) return;
     data.tanken.push(t);
     if (t.km > data.km) data.km = t.km;
     bewaar();
@@ -375,13 +411,15 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
 
   function voegOnderhoudToe(e) {
     e.preventDefault();
-    data.onderhoud.push({
+    const o = {
       datum: $('o-datum').value,
       km: +$('o-km').value || 0,
       soort: $('o-soort').value,
       omschrijving: $('o-omschr').value,
       kosten: +$('o-kosten').value || 0
-    });
+    };
+    if (!bevestigWaarschuwingen(onderhoudWaarschuwingen(o))) return;
+    data.onderhoud.push(o);
     bewaar();
     e.target.reset();
     vulDefaults();
