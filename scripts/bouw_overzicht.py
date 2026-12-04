@@ -77,7 +77,8 @@ breedtes(ws, [12, 12, 10, 14, 12, 16, 12, 12, 24, 14])
 ws = wb.create_sheet("Onderhoud")
 kop(ws, ["Datum", "Km-stand", "Soort", "Omschrijving", "Kosten €"])
 for o in sorted(data.get("onderhoud", []), key=lambda o: o.get("datum") or "", reverse=True):
-    ws.append([o["datum"], o.get("km", 0), o.get("soort", ""), o.get("omschrijving", ""), o.get("kosten", 0)])
+    omschr = o.get("omschrijving", "") + (f" ({o['verhouding']})" if o.get("verhouding") else "")
+    ws.append([o["datum"], o.get("km", 0), o.get("soort", ""), omschr, o.get("kosten", 0)])
     ws[f"E{ws.max_row}"].number_format = "€ #,##0.00"
 breedtes(ws, [12, 12, 20, 50, 12])
 

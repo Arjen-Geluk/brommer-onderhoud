@@ -124,6 +124,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
             <option>Oliewissel</option>
             <option>Profielmeting</option>
             <option>Ketting</option>
+            <option>Sprocket-change</option>
             <option>Band</option>
             <option>Bougie</option>
             <option>Klepspeling</option>
@@ -131,6 +132,9 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
             <option>Wijziging</option>
             <option>Overig</option>
           </select>
+        </label>
+        <label id="o-verh-wrap" style="display:none">Gekozen verhouding
+          <select id="o-verhouding"></select>
         </label>
         <label>Omschrijving<input type="text" id="o-omschr" required></label>
         <label>Kosten (€)<input type="number" id="o-kosten" step="0.01" min="0"></label>
@@ -365,6 +369,13 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     return `<tr><th>Versnelling</th><th class="r">Tanden voor/achter</th><th class="r">Verhouding</th><th class="r">t.o.v. stand</th></tr>${rijen}`;
   }
 
+  function toonVerhouding() {
+    const zichtbaar = $('o-soort').value === 'Sprocket-change';
+    $('o-verh-wrap').style.display = zichtbaar ? '' : 'none';
+    $('o-verhouding').innerHTML = VERHOUDINGEN.map(v => `<option value="${v.naam}">${v.naam} (${v.voor}/${v.achter})</option>`).join('');
+    $('o-verhouding').value = data.tandwielverhouding || 'Stand';
+  }
+
   function renderTand() {
     const gekozen = data.tandwielverhouding || 'Stand';
     $('g-verhouding').innerHTML = VERHOUDINGEN.map(v =>
@@ -444,7 +455,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
           <td>${esc(r.datum)}</td>
           <td class="r">${fmt(r.km, 0)}</td>
           <td>${esc(r.soort)}</td>
-          <td>${esc(r.omschrijving)}</td>
+          <td>${esc(r.omschrijving)}${r.verhouding ? ' (' + esc(r.verhouding) + ')' : ''}</td>
           <td class="r">${fmt(r.kosten)}</td>
           <td><button class="gevaar" onclick="verwijder('onderhoud', ${r._i})" title="Verwijderen">✕</button></td>
         </tr>`).join('');
@@ -463,6 +474,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       omschrijving: $('o-omschr').value,
       kosten: +$('o-kosten').value || 0
     };
+    if (o.soort === 'Sprocket-change') o.verhouding = $('o-verhouding').value;
     if (!bevestigWaarschuwingen(onderhoudWaarschuwingen(o))) return;
     data.onderhoud.push(o);
     bewaar();
@@ -519,6 +531,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     if (laatsteTank && laatsteTank.brandstof) $('t-brandstof').value = laatsteTank.brandstof;
     $('o-datum').value = vandaag();
     $('o-km').value = data.km;
+    toonVerhouding();
   }
 
   function renderAlles() {
@@ -533,6 +546,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
   $('onderhoudForm').addEventListener('submit', voegOnderhoudToe);
   $('kmForm').addEventListener('submit', zetKm);
   $('ghForm').addEventListener('submit', slaGitHubOp);
+  $('o-soort').addEventListener('change', toonVerhouding);
 
   // Op een nieuw apparaat: haal de gegevens uit GitHub
   // Zonder niet-opgeslagen wijzigingen: haal de nieuwste gegevens uit GitHub

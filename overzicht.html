@@ -216,7 +216,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
         <td>${datum(o.datum)}</td>
         <td class="r">${n(o.km, 0)}</td>
         <td>${esc(o.soort)}</td>
-        <td>${esc(o.omschrijving)}</td>
+        <td>${esc(o.omschrijving)}${o.verhouding ? ' (' + esc(o.verhouding) + ')' : ''}</td>
         <td class="r">${eur(o.kosten)}</td>
       </tr>`).join('');
     $('onderhoud').innerHTML = `
