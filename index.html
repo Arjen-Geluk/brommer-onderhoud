@@ -172,6 +172,14 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       <p class="hulp" id="ghStatus">Nog niet gekoppeld. Het token wordt alleen op dit apparaat bewaard.</p>
     </div>
     <div class="kaart">
+      <h2>Tandwielen</h2>
+      <label>Gekozen verhouding
+        <select id="g-verhouding" onchange="zetVerhouding(event)"></select>
+      </label>
+      <div class="wrap" style="margin-top:10px"><table id="tandTabel"></table></div>
+      <p class="hulp" id="tandKeuze"></p>
+    </div>
+    <div class="kaart">
       <h2>Back-up</h2>
       <p class="hulp">Alle gegevens staan in deze browser. Maak regelmatig een back-up en herstel die hier als je van apparaat wisselt.</p>
       <p>
@@ -335,6 +343,42 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       ${regels || '<tr><td colspan="9">Nog geen tankbeurten.</td></tr>'}`;
   }
 
+  // Tandwielen: verhoudingen (achter/voor) en het verschil met de standaard
+  const VERHOUDINGEN = [
+    { naam: 'Stand', voor: 13, achter: 52 },
+    { naam: 'Spd1', voor: 13, achter: 49 },
+    { naam: 'Spd2', voor: 15, achter: 52 },
+    { naam: 'Spd3', voor: 14, achter: 49 },
+    { naam: 'Spd4', voor: 15, achter: 49 }
+  ];
+  const f2 = v => Number.isFinite(v) ? v.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–';
+  function tandTabelHtml(gekozen) {
+    const stand = VERHOUDINGEN[0].achter / VERHOUDINGEN[0].voor;
+    const rijen = VERHOUDINGEN.map(v => {
+      const r = v.achter / v.voor;
+      const verschil = (r / stand - 1) * 100;
+      const stijl = v.naam === gekozen ? ' style="font-weight:700;background:var(--chip)"' : '';
+      const diff = v.naam === 'Stand' ? '–' : f2(verschil).replace(',00', '') + '%';
+      return `<tr${stijl}><td>${v.naam}</td><td class="r">${v.voor}/${v.achter}</td><td class="r">${f2(r)}</td><td class="r">${diff}</td></tr>`;
+    }).join('');
+    return `<tr><th>Versnelling</th><th class="r">Tanden voor/achter</th><th class="r">Verhouding</th><th class="r">t.o.v. stand</th></tr>${rijen}`;
+  }
+
+  function renderTand() {
+    const gekozen = data.tandwielverhouding || 'Stand';
+    $('g-verhouding').innerHTML = VERHOUDINGEN.map(v =>
+      `<option value="${v.naam}" ${v.naam === gekozen ? 'selected' : ''}>${v.naam} (${v.voor}/${v.achter})</option>`).join('');
+    $('tandTabel').innerHTML = tandTabelHtml(gekozen);
+    const v = VERHOUDINGEN.find(x => x.naam === gekozen) || VERHOUDINGEN[0];
+    $('tandKeuze').textContent = `Gekozen: ${v.naam}, tanden ${v.voor}/${v.achter}, verhouding ${f2(v.achter / v.voor)}.`;
+  }
+
+  function zetVerhouding(e) {
+    data.tandwielverhouding = e.target.value;
+    bewaar();
+    renderTand();
+  }
+
   // Controles bij invoer: waarschuwen, en de gebruiker kan toch opslaan
   const AANSCHAF = '2026-02-11';
   const datumNl = s => { const [j, m, d] = s.split('-'); return `${d}-${m}-${j}`; };
@@ -481,6 +525,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     renderTank();
     renderOnderhoud();
     $('g-km').value = data.km;
+    renderTand();
   }
 
   $('tankForm').addEventListener('submit', voegTankToe);
