@@ -1,55 +1,5 @@
 {
   "km": 4950,
   "tanken": [],
-  "onderhoud": [
-    {
-      "datum": "2026-03-10",
-      "km": 580,
-      "soort": "Onderhoud",
-      "omschrijving": "Onderhoudsbeurt bij 580 km (details nog aan te vullen)",
-      "kosten": 0
-    },
-    {
-      "datum": "",
-      "km": 700,
-      "soort": "Onderhoud",
-      "omschrijving": "Onderhoudsbeurt bij 700 km (datum en details nog aan te vullen)",
-      "kosten": 0
-    },
-    {
-      "datum": "",
-      "km": 1000,
-      "soort": "Onderhoud",
-      "omschrijving": "Onderhoudsbeurt bij 1000 km (datum en details nog aan te vullen)",
-      "kosten": 0
-    },
-    {
-      "datum": "",
-      "km": 1750,
-      "soort": "Onderhoud",
-      "omschrijving": "Onderhoudsbeurt bij 1750 km (datum en details nog aan te vullen)",
-      "kosten": 0
-    },
-    {
-      "datum": "",
-      "km": 2500,
-      "soort": "Onderhoud",
-      "omschrijving": "Onderhoudsbeurt bij 2500 km (datum en details nog aan te vullen)",
-      "kosten": 0
-    },
-    {
-      "datum": "2026-02-11",
-      "km": 40,
-      "soort": "Aanschaf",
-      "omschrijving": "Aanschaf brommer",
-      "kosten": 2260
-    },
-    {
-      "datum": "2026-03-10",
-      "km": 580,
-      "soort": "Wijziging",
-      "omschrijving": "Wissel naar 70cc",
-      "kosten": null
-    }
-  ]
+  "onderhoud": []
 }
