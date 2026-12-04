@@ -168,21 +168,8 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       </table>
     </div>
     <div class="kaart">
-      <h2>GitHub-koppeling</h2>
-      <form id="ghForm">
-        <label>Repository (gebruiker/naam)<input type="text" id="g-repo" placeholder="gebruiker/brommer-onderhoud" required></label>
-        <label>Token (alleen schrijven op deze repository)<input type="password" id="g-token" autocomplete="off" required></label>
-        <button class="primair" type="submit">Koppelen</button>
-      </form>
-      <p class="hulp" id="ghStatus">Nog niet gekoppeld. Het token wordt alleen op dit apparaat bewaard.</p>
-    </div>
-    <div class="kaart">
       <h2>Tandwielen</h2>
-      <label>Gekozen verhouding
-        <select id="g-verhouding" onchange="zetVerhouding(event)"></select>
-      </label>
-      <div class="wrap" style="margin-top:10px"><table id="tandTabel"></table></div>
-      <p class="hulp" id="tandKeuze"></p>
+      <div class="wrap"><table id="tandTabel"></table></div>
       <p class="hulp">Koppel en snelheid: bij Standaard is het koppel aan het achterwiel het grootst en de topsnelheid het laagst. Bij Spd4 is het koppel ongeveer 18% lager en de snelheid ongeveer 22% hoger. Het vermogen aan het wiel blijft ongeveer gelijk; het motorvermogen verandert niet door een andere verhouding. De verwachte km/h gaat uit van 45 km/h bij Standaard.</p>
     </div>
     <div class="kaart">
@@ -192,6 +179,15 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
         <button class="secundair" onclick="exporteer()">Exporteer naar JSON</button>
         <label style="display:inline-flex;margin-left:8px">Herstel uit JSON <input type="file" accept="application/json" onchange="importeer(event)"></label>
       </p>
+    </div>
+    <div class="kaart">
+      <h2>GitHub-koppeling</h2>
+      <form id="ghForm">
+        <label>Repository (gebruiker/naam)<input type="text" id="g-repo" placeholder="gebruiker/brommer-onderhoud" required></label>
+        <label>Token (alleen schrijven op deze repository)<input type="password" id="g-token" autocomplete="off" required></label>
+        <button class="primair" type="submit">Koppelen</button>
+      </form>
+      <p class="hulp" id="ghStatus">Nog niet gekoppeld. Het token wordt alleen op dit apparaat bewaard.</p>
     </div>
   </section>
 
@@ -376,22 +372,11 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     const zichtbaar = $('o-soort').value === 'Sprocket-change';
     $('o-verh-wrap').style.display = zichtbaar ? '' : 'none';
     $('o-verhouding').innerHTML = VERHOUDINGEN.map(v => `<option value="${v.naam}">${v.naam} (${v.voor}/${v.achter})</option>`).join('');
-    $('o-verhouding').value = data.tandwielverhouding || 'Standaard';
+    $('o-verhouding').value = 'Standaard';
   }
 
   function renderTand() {
-    const gekozen = data.tandwielverhouding || 'Standaard';
-    $('g-verhouding').innerHTML = VERHOUDINGEN.map(v =>
-      `<option value="${v.naam}" ${v.naam === gekozen ? 'selected' : ''}>${v.naam} (${v.voor}/${v.achter})</option>`).join('');
-    $('tandTabel').innerHTML = tandTabelHtml(gekozen);
-    const v = VERHOUDINGEN.find(x => x.naam === gekozen) || VERHOUDINGEN[0];
-    $('tandKeuze').textContent = `Gekozen: ${v.naam}, tanden ${v.voor}/${v.achter}, verhouding ${f2(v.achter / v.voor)}.`;
-  }
-
-  function zetVerhouding(e) {
-    data.tandwielverhouding = e.target.value;
-    bewaar();
-    renderTand();
+    $('tandTabel').innerHTML = tandTabelHtml('');
   }
 
   // Controles bij invoer: waarschuwen, en de gebruiker kan toch opslaan

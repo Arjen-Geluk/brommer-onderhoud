@@ -73,7 +73,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
 <main>
   <div class="grid" id="kpis"></div>
   <div class="card"><h2>Verbruik per tankbeurt (L/100 km)</h2><div id="grafiek"></div></div>
-  <div class="card"><h2>Tandwielen</h2><div class="wrap"><table id="tand"></table></div><p class="hulp" id="tandKeuze"></p><p class="hulp">Koppel en snelheid: bij Standaard is het koppel aan het achterwiel het grootst en de topsnelheid het laagst. Bij Spd4 is het koppel ongeveer 18% lager en de snelheid ongeveer 22% hoger. Het vermogen aan het wiel blijft ongeveer gelijk; het motorvermogen verandert niet door een andere verhouding. De verwachte km/h gaat uit van 45 km/h bij Standaard.</p></div>
+  <div class="card"><h2>Tandwielen</h2><div class="wrap"><table id="tand"></table></div><p class="hulp">Koppel en snelheid: bij Standaard is het koppel aan het achterwiel het grootst en de topsnelheid het laagst. Bij Spd4 is het koppel ongeveer 18% lager en de snelheid ongeveer 22% hoger. Het vermogen aan het wiel blijft ongeveer gelijk; het motorvermogen verandert niet door een andere verhouding. De verwachte km/h gaat uit van 45 km/h bij Standaard.</p></div>
   <div class="card"><h2>Tankbeurten</h2><div class="wrap"><table id="tank"></table></div></div>
   <div class="card"><h2>Onderhoud en reparaties</h2><div class="wrap"><table id="onderhoud"></table></div></div>
 </main>
@@ -135,7 +135,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
 
     grafiek(geldig);
     tabellen(rijen.slice().reverse(), d.onderhoud);
-    tandOverzicht(d);
+    tandOverzicht();
   }
 
   function grafiek(pts) {
@@ -190,11 +190,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
     return `<tr><th>Versnelling</th><th class="r">Z voor/achter</th><th class="r">Verhouding</th><th class="r">t.o.v. standaard</th><th class="r">Verwachte km/h</th></tr>${rijen}`;
   }
 
-  function tandOverzicht(d) {
-    const gekozen = d.tandwielverhouding || 'Standaard';
-    $('tand').innerHTML = tandTabelHtml(gekozen);
-    const v = VERHOUDINGEN.find(x => x.naam === gekozen) || VERHOUDINGEN[0];
-    $('tandKeuze').textContent = `Gekozen: ${v.naam}, tanden ${v.voor}/${v.achter}, verhouding ${f2(v.achter / v.voor)}.`;
+  function tandOverzicht() {
+    $('tand').innerHTML = tandTabelHtml('');
   }
 
   function tabellen(rijen, onderhoud) {
