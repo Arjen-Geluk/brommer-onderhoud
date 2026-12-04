@@ -1,5 +1,41 @@
 {
   "km": 4950,
   "tanken": [],
-  "onderhoud": []
+  "onderhoud": [
+    {
+      "datum": "",
+      "km": 580,
+      "soort": "Onderhoud",
+      "omschrijving": "Onderhoudsbeurt bij 580 km (datum en details nog aan te vullen)",
+      "kosten": 0
+    },
+    {
+      "datum": "",
+      "km": 700,
+      "soort": "Onderhoud",
+      "omschrijving": "Onderhoudsbeurt bij 700 km (datum en details nog aan te vullen)",
+      "kosten": 0
+    },
+    {
+      "datum": "",
+      "km": 1000,
+      "soort": "Onderhoud",
+      "omschrijving": "Onderhoudsbeurt bij 1000 km (datum en details nog aan te vullen)",
+      "kosten": 0
+    },
+    {
+      "datum": "",
+      "km": 1750,
+      "soort": "Onderhoud",
+      "omschrijving": "Onderhoudsbeurt bij 1750 km (datum en details nog aan te vullen)",
+      "kosten": 0
+    },
+    {
+      "datum": "",
+      "km": 2500,
+      "soort": "Onderhoud",
+      "omschrijving": "Onderhoudsbeurt bij 2500 km (datum en details nog aan te vullen)",
+      "kosten": 0
+    }
+  ]
 }

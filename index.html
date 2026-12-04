@@ -199,6 +199,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
 
   function bewaar() {
     localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem('brommer-dirty', '1');
     naarGitHub();
   }
 
@@ -231,6 +232,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
         body: JSON.stringify({ message: 'Gegevens bijgewerkt ' + new Date().toISOString().slice(0, 16), content: inhoud, sha })
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      localStorage.removeItem('brommer-dirty');
       zetGhStatus('Opgeslagen op GitHub om ' + new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }));
     } catch (e) {
       zetGhStatus('Niet naar GitHub gestuurd (' + e.message + '). Lokaal staat het wel opgeslagen.');
@@ -449,8 +451,9 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
   $('ghForm').addEventListener('submit', slaGitHubOp);
 
   // Op een nieuw apparaat: haal de gegevens uit GitHub
-  if (!localStorage.getItem(KEY) && GH()) {
-    vanGitHub().then(renderAlles).catch(() => renderAlles());
+  // Zonder niet-opgeslagen wijzigingen: haal de nieuwste gegevens uit GitHub
+  if (GH() && !localStorage.getItem('brommer-dirty')) {
+    vanGitHub().then(renderAlles).catch(() => {});
   }
 
   vulDefaults();
