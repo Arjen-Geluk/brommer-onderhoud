@@ -43,6 +43,13 @@
       "soort": "Aanschaf",
       "omschrijving": "Aanschaf brommer",
       "kosten": 2260
+    },
+    {
+      "datum": "2026-03-10",
+      "km": null,
+      "soort": "Wijziging",
+      "omschrijving": "Wissel naar 70cc",
+      "kosten": null
     }
   ]
 }
