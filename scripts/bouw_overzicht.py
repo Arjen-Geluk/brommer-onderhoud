@@ -11,7 +11,6 @@ from openpyxl.utils import get_column_letter
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else "data.json"
 DST = sys.argv[2] if len(sys.argv) > 2 else "brommer-overzicht.xlsx"
-MIJLPALEN = [580, 700, 1000, 1750, 2500]
 
 with open(SRC, encoding="utf-8") as f:
     data = json.load(f)
@@ -87,15 +86,6 @@ gegevens = wb.create_sheet("Gegevens")
 kop(gegevens, ["Eigenschap", "Waarde"])
 gegevens.append(["Huidige km-stand", data.get("km", 0)])
 breedtes(gegevens, [24, 14])
-
-# Mijlpalen
-ws = wb.create_sheet("Mijlpalen")
-kop(ws, ["Bij km", "Gedaan", "Status"])
-for m in MIJLPALEN:
-    r = ws.max_row + 1
-    ws.append([m, "Ja" if m in data.get("gedaan", []) else "Nee",
-               f'=IF(B{r}="Ja","Gedaan",IF(Gegevens!B2>=A{r},"Nu doen","Nog "&(A{r}-Gegevens!B2)&" km"))'])
-breedtes(ws, [12, 12, 24])
 
 wb.save(DST)
 print("Geschreven:", DST)

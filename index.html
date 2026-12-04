@@ -74,7 +74,6 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
 <nav>
   <button class="actief" data-tab="tank">Tanken</button>
   <button data-tab="onderhoud">Onderhoud</button>
-  <button data-tab="mijlpalen">Mijlpalen</button>
   <button data-tab="gegevens">Gegevens</button>
   <button onclick="location.href='overzicht.html'">Overzicht</button>
 </nav>
@@ -143,15 +142,6 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     </div>
   </section>
 
-  <!-- MIJLPALEN -->
-  <section id="mijlpalen">
-    <div class="kaart">
-      <h2>Mijlpalen</h2>
-      <div class="wrap"><table id="mijlTabel"></table></div>
-      <p class="hulp">Vink een mijlpaal af als die onderhoudsbeurt gedaan is. Pas de lijst <code>MIJLPALEN</code> in index.html aan als je andere km-stappen wilt.</p>
-    </div>
-  </section>
-
   <!-- GEGEVENS -->
   <section id="gegevens">
     <div class="kaart">
@@ -195,8 +185,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
 
 <script>
   const KEY = 'brommer-onderhoud-v1';
-  const MIJLPALEN = [580, 700, 1000, 1750, 2500];
-  const STANDAARD = { km: 4950, tanken: [], onderhoud: [], gedaan: [] };
+  const STANDAARD = { km: 4950, tanken: [], onderhoud: [] };
 
   let data = laad();
 
@@ -397,33 +386,6 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     renderAlles();
   }
 
-  // Mijlpalen
-  function renderMijl() {
-    const regels = MIJLPALEN.map(m => {
-      const gedaan = data.gedaan.includes(m);
-      const status = gedaan
-        ? '<span class="ok">Gedaan</span>'
-        : data.km >= m
-          ? '<span class="todo">Nu doen</span>'
-          : `Nog ${fmt(m - data.km, 0)} km`;
-      return `
-        <tr>
-          <td><input type="checkbox" ${gedaan ? 'checked' : ''} onchange="zetGedaan(${m}, this.checked)"></td>
-          <td class="r">${fmt(m, 0)} km</td>
-          <td>${status}</td>
-        </tr>`;
-    }).join('');
-    $('mijlTabel').innerHTML = `<tr><th>Gedaan</th><th class="r">Bij km</th><th>Status</th></tr>${regels}`;
-  }
-
-  function zetGedaan(m, aan) {
-    data.gedaan = aan
-      ? [...new Set([...data.gedaan, m])]
-      : data.gedaan.filter(x => x !== m);
-    bewaar();
-    renderMijl();
-  }
-
   // Km-stand, verwijderen, back-up
   function zetKm(e) {
     e.preventDefault();
@@ -478,7 +440,6 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     $('kopKm').textContent = 'Km-stand: ' + fmt(data.km, 0) + ' km';
     renderTank();
     renderOnderhoud();
-    renderMijl();
     $('g-km').value = data.km;
   }
 

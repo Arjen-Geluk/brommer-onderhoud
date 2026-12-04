@@ -73,14 +73,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
 <main>
   <div class="grid" id="kpis"></div>
   <div class="card"><h2>Verbruik per tankbeurt (L/100 km)</h2><div id="grafiek"></div></div>
-  <div class="card"><h2>Mijlpalen</h2><div class="mijl" id="mijl"></div></div>
   <div class="card"><h2>Tankbeurten</h2><div class="wrap"><table id="tank"></table></div></div>
   <div class="card"><h2>Onderhoud en reparaties</h2><div class="wrap"><table id="onderhoud"></table></div></div>
 </main>
 <footer>Alleen-lezen weergave van data.json. Invoer gebeurt in de app op de telefoon.<br><a href="https://arjen-geluk.github.io/" style="color:var(--accent)">← Arjen Geluk</a></footer>
 
 <script>
-  const MIJLPALEN = [580, 700, 1000, 1750, 2500];
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
@@ -101,7 +99,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
       $('sub').textContent = 'Kon data.json niet laden (' + e.message + ')';
       return;
     }
-    render({ km: 4950, tanken: [], onderhoud: [], gedaan: [], ...d });
+    render({ km: 4950, tanken: [], onderhoud: [], ...d });
   }
 
   // Tankkosten: nieuwe invoer heeft 'kosten'; oudere invoer heeft liter x prijs
@@ -135,7 +133,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
     ].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
 
     grafiek(geldig);
-    mijlpalen(d);
     tabellen(rijen.slice().reverse(), d.onderhoud);
   }
 
@@ -166,17 +163,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
       <text x="${P.l}" y="${H - 8}">${datum(pts[0].datum)}</text>
       <text x="${W - P.r}" y="${H - 8}" text-anchor="end">${datum(pts[pts.length - 1].datum)}</text>
     </svg>`;
-  }
-
-  function mijlpalen(d) {
-    $('mijl').innerHTML = MIJLPALEN.map(m => {
-      const gedaan = d.gedaan.includes(m);
-      let status, pct;
-      if (gedaan) { status = '<span class="pill ok">Gedaan</span>'; pct = 100; }
-      else if (d.km >= m) { status = '<span class="pill todo">Nu doen</span>'; pct = 100; }
-      else { status = `<span class="pill open">Nog ${n(m - d.km, 0)} km</span>`; pct = Math.max(0, d.km / m * 100); }
-      return `<div><b>${n(m, 0)} km</b><div style="margin-top:6px">${status}</div><div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div></div>`;
-    }).join('');
   }
 
   function tabellen(rijen, onderhoud) {
