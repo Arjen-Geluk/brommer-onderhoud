@@ -5,9 +5,9 @@
     {
       "datum": "2026-03-13",
       "km": 580,
-      "soort": "Onderhoud",
-      "omschrijving": "Onderhoudsbeurt bij 580 km. Onderdelen: kleppen stelsleutel 9 mm (17,05); olie Eurol 10W-40 semi-synth (11,35); voelermaatjes 13-delig (9,45). Verzending 0,00. Totaal incl. btw 37.85.",
-      "kosten": 37.85
+      "soort": "Olie",
+      "omschrijving": "Oliewissel bij 580 km: Eurol 10W-40 semi-synth (11,35). Verzending 0,00.",
+      "kosten": 11.35
     },
     {
       "datum": "",
@@ -48,8 +48,8 @@
       "datum": "2026-03-13",
       "km": 580,
       "soort": "Wijziging",
-      "omschrijving": "Wissel naar 70cc: cilinderset met zuiger & pakking (199,02); ECU Mash Fifty Euro 5 70cc (308,75). Totaal incl. btw 507.77.",
-      "kosten": 507.77
+      "omschrijving": "Wissel naar 70cc: cilinderset met zuiger & pakking (199,02); ECU Mash Fifty Euro 5 70cc (308,75); kleppen stelsleutel 9 mm (17,05); voelermaatjes 13-delig (9,45). Totaal incl. btw 534.27.",
+      "kosten": 534.27
     }
   ]
 }
