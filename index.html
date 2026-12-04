@@ -89,7 +89,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
         <label>Datum<input type="date" id="t-datum" required></label>
         <label>Km-stand<input type="number" id="t-km" min="0" required></label>
         <label>Liters<input type="number" id="t-liter" step="0.01" min="0" required></label>
-        <label>Prijs per liter (€)<input type="number" id="t-prijs" step="0.001" min="0"></label>
+        <label>Tankkosten (€)<input type="number" id="t-kosten" step="0.01" min="0"></label>
         <button class="primair" type="submit">Opslaan</button>
       </form>
       <p class="hulp">De km-stand staat al ingevuld met de laatste bekende stand. Het totaal, de km sinds de vorige tank en het verbruik worden automatisch berekend.</p>
@@ -284,17 +284,22 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
   });
 
   // Tankbeurten: sorteren op km-stand en berekenen
+  // Tankkosten: nieuwe invoer heeft 'kosten'; oudere invoer heeft liter x prijs
+  const kostenVan = t => typeof t.kosten === 'number' ? t.kosten : (t.liter || 0) * (t.prijs || 0);
+
   function tankRijen() {
     const gesorteerd = data.tanken.map((t, i) => ({ ...t, _i: i })).sort((a, b) => a.km - b.km);
     let vorige = null;
     return gesorteerd.map(t => {
       const gereden = vorige === null ? NaN : t.km - vorige;
       vorige = t.km;
+      const totaal = kostenVan(t);
       return {
         ...t,
         gereden,
         l100: gereden > 0 ? t.liter / gereden * 100 : NaN,
-        totaal: t.liter * (t.prijs || 0)
+        totaal,
+        prijs: t.liter > 0 ? totaal / t.liter : NaN
       };
     });
   }
@@ -337,7 +342,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       datum: $('t-datum').value,
       km: +$('t-km').value,
       liter: +$('t-liter').value,
-      prijs: +$('t-prijs').value || 0
+      kosten: +$('t-kosten').value || 0
     };
     if (!(t.km > 0 && t.liter > 0)) return alert('Vul een km-stand en liters in.');
     data.tanken.push(t);

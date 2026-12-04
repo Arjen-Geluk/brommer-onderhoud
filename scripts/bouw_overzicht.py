@@ -36,19 +36,21 @@ def breedtes(ws, breedten):
 
 wb = Workbook()
 
-# Tanken: formules, zodat het verbruik in Excel zelf wordt berekend
+# Tanken: formules, zodat het literprijs en het verbruik in Excel zelf worden berekend
 ws = wb.active
 ws.title = "Tanken"
-kop(ws, ["Datum", "Km-stand", "Liter", "€ per liter", "Totaal €", "Km sinds vorige", "L/100 km"])
+kop(ws, ["Datum", "Km-stand", "Liter", "Tankkosten €", "€ per liter", "Km sinds vorige", "L/100 km"])
 tanken = sorted(data.get("tanken", []), key=lambda t: t["km"])
 for i, t in enumerate(tanken):
     r = i + 2
+    # Nieuwe invoer heeft 'kosten'; oudere invoer heeft liter x prijs
+    kosten = t["kosten"] if "kosten" in t else t.get("liter", 0) * t.get("prijs", 0)
     ws.append([
         t["datum"],
         t["km"],
         t["liter"],
-        t.get("prijs", 0),
-        f"=C{r}*D{r}",
+        kosten,
+        f'=IF(C{r}>0,D{r}/C{r},"")',
         f"=B{r}-B{r-1}" if i > 0 else None,
         f'=IF(F{r}>0,C{r}/F{r}*100,"")' if i > 0 else None,
     ])
@@ -59,17 +61,17 @@ ws["I2"] = "Totaal km gereden"
 ws["J2"] = f"=SUM(F2:F{laatste})"
 ws["I3"] = "Totaal liter"
 ws["J3"] = f"=SUM(C2:C{laatste})"
-ws["I4"] = "Totaal kosten €"
-ws["J4"] = f"=SUM(E2:E{laatste})"
+ws["I4"] = "Totaal tankkosten €"
+ws["J4"] = f"=SUM(D2:D{laatste})"
 ws["I5"] = "Gemiddeld L/100 km"
 ws["J5"] = f'=IF(J2>0,SUMIF(F2:F{laatste},">0",C2:C{laatste})/J2*100,"")'
 for rij in range(2, laatste + 1):
-    ws[f"D{rij}"].number_format = "0.000"
-    ws[f"E{rij}"].number_format = "€ #,##0.00"
+    ws[f"D{rij}"].number_format = "€ #,##0.00"
+    ws[f"E{rij}"].number_format = "€ #,##0.000"
     ws[f"G{rij}"].number_format = "0.0"
 ws["J4"].number_format = "€ #,##0.00"
 ws["J5"].number_format = "0.0"
-breedtes(ws, [12, 12, 10, 12, 12, 16, 12, 2, 24, 14])
+breedtes(ws, [12, 12, 10, 14, 12, 16, 12, 2, 24, 14])
 
 # Onderhoud
 ws = wb.create_sheet("Onderhoud")

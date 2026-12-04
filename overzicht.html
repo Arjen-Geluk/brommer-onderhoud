@@ -104,13 +104,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
     render({ km: 4950, tanken: [], onderhoud: [], gedaan: [], ...d });
   }
 
+  // Tankkosten: nieuwe invoer heeft 'kosten'; oudere invoer heeft liter x prijs
+  const kostenVan = t => typeof t.kosten === 'number' ? t.kosten : (t.liter || 0) * (t.prijs || 0);
+
   function render(d) {
     const tank = [...d.tanken].sort((a, b) => a.km - b.km);
     let vorige = null;
     const rijen = tank.map(t => {
       const gereden = vorige === null ? NaN : t.km - vorige;
       vorige = t.km;
-      return { ...t, gereden, l100: gereden > 0 ? t.liter / gereden * 100 : NaN, totaal: t.liter * (t.prijs || 0) };
+      const totaal = kostenVan(t);
+      return { ...t, gereden, l100: gereden > 0 ? t.liter / gereden * 100 : NaN, totaal, prijs: t.liter > 0 ? totaal / t.liter : NaN };
     });
     const geldig = rijen.filter(r => r.gereden > 0);
     const totKm = geldig.reduce((s, r) => s + r.gereden, 0);
