@@ -183,6 +183,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       </label>
       <div class="wrap" style="margin-top:10px"><table id="tandTabel"></table></div>
       <p class="hulp" id="tandKeuze"></p>
+      <p class="hulp">Koppel en snelheid: bij Standaard is het koppel aan het achterwiel het grootst en de topsnelheid het laagst. Bij Spd4 is het koppel ongeveer 18% lager en de snelheid ongeveer 22% hoger. Het vermogen aan het wiel blijft ongeveer gelijk; het motorvermogen verandert niet door een andere verhouding. De verwachte km/h gaat uit van 45 km/h bij Standaard.</p>
     </div>
     <div class="kaart">
       <h2>Back-up</h2>
@@ -357,16 +358,18 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     { naam: 'Spd4', voor: 15, achter: 49 }
   ];
   const f2 = v => Number.isFinite(v) ? v.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–';
+  const f1 = v => Number.isFinite(v) ? v.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–';
   function tandTabelHtml(gekozen) {
     const stand = VERHOUDINGEN[0].achter / VERHOUDINGEN[0].voor;
     const rijen = VERHOUDINGEN.map(v => {
       const r = v.achter / v.voor;
       const verschil = (r / stand - 1) * 100;
       const stijl = v.naam === gekozen ? ' style="font-weight:700;background:var(--chip)"' : '';
-      const diff = v.naam === 'Standaard' ? '–' : f2(verschil).replace(',00', '') + '%';
-      return `<tr${stijl}><td>${v.naam}</td><td class="r">${v.voor}/${v.achter}</td><td class="r">${f2(r)}</td><td class="r">${diff}</td></tr>`;
+      const diff = v.naam === 'Standaard' ? '–' : f1(verschil) + '%';
+      const kmh = 45 * stand / r;
+      return `<tr${stijl}><td>${v.naam}</td><td class="r">${v.voor}/${v.achter}</td><td class="r">1 : ${f2(r)}</td><td class="r">${diff}</td><td class="r">${f1(kmh)}</td></tr>`;
     }).join('');
-    return `<tr><th>Versnelling</th><th class="r">Z voor/achter</th><th class="r">Verhouding</th><th class="r">t.o.v. standaard</th></tr>${rijen}`;
+    return `<tr><th>Versnelling</th><th class="r">Z voor/achter</th><th class="r">Verhouding</th><th class="r">t.o.v. standaard</th><th class="r">Verwachte km/h</th></tr>${rijen}`;
   }
 
   function toonVerhouding() {
