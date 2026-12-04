@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brommer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brommer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f5f6f8;color:#1d2430}
+  header{background:#1f3a5f;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+  header h1{font-size:1.2rem;margin:0}
+  nav{display:flex;gap:4px;padding:8px;background:#fff;border-bottom:1px solid #ddd;flex-wrap:wrap}
+  nav button{border:0;background:#e9edf3;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:.95rem}
+  nav button.actief{background:#1f3a5f;color:#fff}
+  main{padding:16px;max-width:960px;margin:auto}
+  section{display:none}
+  section.actief{display:block}
+  .kaart{background:#fff;border-radius:8px;padding:14px;margin-bottom:14px;box-shadow:0 1px 2px #0001}
+  h2{font-size:1.05rem;margin:0 0 10px}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end}
+  label{font-size:.85rem;display:flex;flex-direction:column;gap:3px}
+  input,select{padding:7px;border:1px solid #bbb;border-radius:5px;font-size:1rem;box-sizing:border-box;width:100%}
+  button.primair{background:#1f3a5f;color:#fff;border:0;padding:9px 14px;border-radius:6px;cursor:pointer;font-size:1rem}
+  button.secundair{background:#e9edf3;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
+  button.gevaar{background:none;border:0;color:#b00020;cursor:pointer;font-size:1rem}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{padding:6px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+  th{font-weight:600;color:#445}
+  td.r,th.r{text-align:right;white-space:nowrap}
+  .wrap{overflow-x:auto}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{background:#eef3f9;padding:10px;border-radius:6px;font-size:.85rem}
+  .stat b{display:block;font-size:1.3rem;margin-top:4px}
+  .ok{color:#1b7f3b;font-weight:600}
+  .todo{color:#b26a00;font-weight:600}
+  .hulp{font-size:.85rem;color:#556;margin:8px 0 0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Brommer onderhoud</h1>
+  <div id="kopKm"></div>
+</header>
+
+<nav>
+  <button class="actief" data-tab="tank">Tanken</button>
+  <button data-tab="onderhoud">Onderhoud</button>
+  <button data-tab="mijlpalen">Mijlpalen</button>
+  <button data-tab="gegevens">Gegevens</button>
+  <button onclick="location.href='overzicht.html'">Overzicht</button>
+</nav>
+
+<main>
+
+  <!-- TANKEN -->
+  <section id="tank" class="actief">
+    <div class="kaart">
+      <h2>Tankbeurt invoeren</h2>
+      <form id="tankForm">
+        <label>Datum<input type="date" id="t-datum" required></label>
+        <label>Km-stand<input type="number" id="t-km" min="0" required></label>
+        <label>Liters<input type="number" id="t-liter" step="0.01" min="0" required></label>
+        <label>Prijs per liter (€)<input type="number" id="t-prijs" step="0.001" min="0"></label>
+        <button class="primair" type="submit">Opslaan</button>
+      </form>
+      <p class="hulp">De km-stand staat al ingevuld met de laatste bekende stand. Het totaal, de km sinds de vorige tank en het verbruik worden automatisch berekend.</p>
+    </div>
+    <div class="kaart">
+      <h2>Samenvatting</h2>
+      <div class="stats" id="tankStats"></div>
+    </div>
+    <div class="kaart">
+      <h2>Tankbeurten</h2>
+      <div class="wrap"><table id="tankTabel"></table></div>
+    </div>
+  </section>
+
+  <!-- ONDERHOUD -->
+  <section id="onderhoud">
+    <div class="kaart">
+      <h2>Onderhoud of reparatie toevoegen</h2>
+      <form id="onderhoudForm">
+        <label>Datum<input type="date" id="o-datum" required></label>
+        <label>Km-stand<input type="number" id="o-km" min="0"></label>
+        <label>Soort
+          <select id="o-soort">
+            <option>Onderhoud</option>
+            <option>Reparatie</option>
+            <option>Olie</option>
+            <option>Ketting</option>
+            <option>Band</option>
+            <option>Bougie</option>
+            <option>Klepspeling</option>
+            <option>Verzekering / APK</option>
+            <option>Wijziging</option>
+            <option>Overig</option>
+          </select>
+        </label>
+        <label>Omschrijving<input type="text" id="o-omschr" required></label>
+        <label>Kosten (€)<input type="number" id="o-kosten" step="0.01" min="0"></label>
+        <button class="primair" type="submit">Opslaan</button>
+      </form>
+    </div>
+    <div class="kaart">
+      <h2>Logboek</h2>
+      <div class="wrap"><table id="onderhoudTabel"></table></div>
+    </div>
+  </section>
+
+  <!-- MIJLPALEN -->
+  <section id="mijlpalen">
+    <div class="kaart">
+      <h2>Mijlpalen</h2>
+      <div class="wrap"><table id="mijlTabel"></table></div>
+      <p class="hulp">Vink een mijlpaal af als die onderhoudsbeurt gedaan is. Pas de lijst <code>MIJLPALEN</code> in index.html aan als je andere km-stappen wilt.</p>
+    </div>
+  </section>
+
+  <!-- GEGEVENS -->
+  <section id="gegevens">
+    <div class="kaart">
+      <h2>Huidige km-stand</h2>
+      <form id="kmForm">
+        <label>Km-stand<input type="number" id="g-km" min="0" required></label>
+        <button class="primair" type="submit">Bijwerken</button>
+      </form>
+    </div>
+    <div class="kaart">
+      <h2>Technische gegevens</h2>
+      <table>
+        <tr><th>Motortype</th><td>139FMB</td></tr>
+        <tr><th>Bougie</th><td>NGK C7HSA, elektrode-afstand 0,7 – 0,8 mm</td></tr>
+        <tr><th>Klepspeling</th><td>Inlaat en uitlaat 0,04 – 0,06 mm</td></tr>
+        <tr><th>Olie</th><td>10W-40 JASO MA2, 0,85 liter</td></tr>
+        <tr><th>Bandenspanning</th><td>Voor 2,0 bar / achter 2,25 bar</td></tr>
+        <tr><th>Bandprofiel</th><td>Minimaal 7 mm (controleer)</td></tr>
+      </table>
+    </div>
+    <div class="kaart">
+      <h2>GitHub-koppeling</h2>
+      <form id="ghForm">
+        <label>Repository (gebruiker/naam)<input type="text" id="g-repo" placeholder="gebruiker/brommer-onderhoud" required></label>
+        <label>Token (alleen schrijven op deze repository)<input type="password" id="g-token" autocomplete="off" required></label>
+        <button class="primair" type="submit">Koppelen</button>
+      </form>
+      <p class="hulp" id="ghStatus">Nog niet gekoppeld. Het token wordt alleen op dit apparaat bewaard.</p>
+    </div>
+    <div class="kaart">
+      <h2>Back-up</h2>
+      <p class="hulp">Alle gegevens staan in deze browser. Maak regelmatig een back-up en herstel die hier als je van apparaat wisselt.</p>
+      <p>
+        <button class="secundair" onclick="exporteer()">Exporteer naar JSON</button>
+        <label style="display:inline-flex;margin-left:8px">Herstel uit JSON <input type="file" accept="application/json" onchange="importeer(event)"></label>
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const KEY = 'brommer-onderhoud-v1';
+  const MIJLPALEN = [580, 700, 1000, 1750, 2500];
+  const STANDAARD = { km: 4950, tanken: [], onderhoud: [], gedaan: [] };
+
+  let data = laad();
+
+  function laad() {
+    try {
+      const opgeslagen = JSON.parse(localStorage.getItem(KEY));
+      if (opgeslagen) return { ...STANDAARD, ...opgeslagen };
+    } catch (e) { /* ongeldige opslag: standaard gebruiken */ }
+    return JSON.parse(JSON.stringify(STANDAARD));
+  }
+
+  function bewaar() {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    naarGitHub();
+  }
+
+  // GitHub-koppeling: de gegevens worden naar data.json in de repository geschreven
+  const GH = () => {
+    try { return JSON.parse(localStorage.getItem('brommer-github')); } catch (e) { return null; }
+  };
+  let pushBezig = false, pushWachtrij = false;
+
+  function zetGhStatus(tekst) {
+    const el = document.getElementById('ghStatus');
+    if (el) el.textContent = tekst;
+  }
+
+  async function naarGitHub() {
+    const g = GH();
+    if (!g || !g.repo || !g.token) return;
+    if (pushBezig) { pushWachtrij = true; return; }
+    pushBezig = true;
+    zetGhStatus('Opslaan naar GitHub…');
+    try {
+      const url = `https://api.github.com/repos/${g.repo}/contents/data.json`;
+      const headers = { Authorization: 'Bearer ' + g.token, Accept: 'application/vnd.github+json' };
+      const huidig = await fetch(url, { headers });
+      const sha = huidig.ok ? (await huidig.json()).sha : undefined;
+      const inhoud = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2) + '\n')));
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Gegevens bijgewerkt ' + new Date().toISOString().slice(0, 16), content: inhoud, sha })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      zetGhStatus('Opgeslagen op GitHub om ' + new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }));
+    } catch (e) {
+      zetGhStatus('Niet naar GitHub gestuurd (' + e.message + '). Lokaal staat het wel opgeslagen.');
+    } finally {
+      pushBezig = false;
+      if (pushWachtrij) { pushWachtrij = false; naarGitHub(); }
+    }
+  }
+
+  async function vanGitHub() {
+    const g = GH();
+    if (!g || !g.repo || !g.token) return false;
+    const res = await fetch(`https://api.github.com/repos/${g.repo}/contents/data.json`, {
+      headers: { Authorization: 'Bearer ' + g.token, Accept: 'application/vnd.github.raw' }
+    });
+    if (!res.ok) return false;
+    data = { ...STANDAARD, ...JSON.parse(await res.text()) };
+    localStorage.setItem(KEY, JSON.stringify(data));
+    return true;
+  }
+
+  function slaGitHubOp(e) {
+    e.preventDefault();
+    localStorage.setItem('brommer-github', JSON.stringify({
+      repo: $('g-repo').value.trim(),
+      token: $('g-token').value.trim()
+    }));
+    $('g-token').value = '';
+    naarGitHub();
+  }
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n, d = 2) => Number.isFinite(n) ? n.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+  const vandaag = () => {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  };
+
+  // Tabs
+  document.querySelectorAll('nav button').forEach(knop => {
+    knop.onclick = () => {
+      document.querySelectorAll('nav button').forEach(b => b.classList.toggle('actief', b === knop));
+      document.querySelectorAll('section').forEach(s => s.classList.toggle('actief', s.id === knop.dataset.tab));
+    };
+  });
+
+  // Tankbeurten: sorteren op km-stand en berekenen
+  function tankRijen() {
+    const gesorteerd = data.tanken.map((t, i) => ({ ...t, _i: i })).sort((a, b) => a.km - b.km);
+    let vorige = null;
+    return gesorteerd.map(t => {
+      const gereden = vorige === null ? NaN : t.km - vorige;
+      vorige = t.km;
+      return {
+        ...t,
+        gereden,
+        l100: gereden > 0 ? t.liter / gereden * 100 : NaN,
+        totaal: t.liter * (t.prijs || 0)
+      };
+    });
+  }
+
+  function renderTank() {
+    const rijen = tankRijen();
+    const geldig = rijen.filter(r => r.gereden > 0);
+    const totKm = geldig.reduce((s, r) => s + r.gereden, 0);
+    const totL = geldig.reduce((s, r) => s + r.liter, 0);
+    const totEuro = rijen.reduce((s, r) => s + r.totaal, 0);
+    const gem = totKm > 0 ? totL / totKm * 100 : NaN;
+
+    $('tankStats').innerHTML = `
+      <div class="stat">Gereden (km)<b>${fmt(totKm, 0)}</b></div>
+      <div class="stat">Getankt (liter)<b>${fmt(totL)}</b></div>
+      <div class="stat">Kosten (€)<b>${fmt(totEuro)}</b></div>
+      <div class="stat">Gemiddeld (L/100 km)<b>${fmt(gem, 1)}</b></div>
+      <div class="stat">Km per liter<b>${fmt(totKm > 0 && totL > 0 ? totKm / totL : NaN, 1)}</b></div>`;
+
+    const regels = rijen.slice().reverse().map(r => `
+      <tr>
+        <td>${esc(r.datum)}</td>
+        <td class="r">${fmt(r.km, 0)}</td>
+        <td class="r">${fmt(r.liter)}</td>
+        <td class="r">${fmt(r.prijs, 3)}</td>
+        <td class="r">${fmt(r.totaal)}</td>
+        <td class="r">${fmt(r.gereden, 0)}</td>
+        <td class="r">${fmt(r.l100, 1)}</td>
+        <td><button class="gevaar" onclick="verwijder('tanken', ${r._i})" title="Verwijderen">✕</button></td>
+      </tr>`).join('');
+
+    $('tankTabel').innerHTML = `
+      <tr><th>Datum</th><th class="r">Km-stand</th><th class="r">Liter</th><th class="r">€/liter</th><th class="r">Totaal €</th><th class="r">Km sinds vorige</th><th class="r">L/100 km</th><th></th></tr>
+      ${regels || '<tr><td colspan="8">Nog geen tankbeurten.</td></tr>'}`;
+  }
+
+  function voegTankToe(e) {
+    e.preventDefault();
+    const t = {
+      datum: $('t-datum').value,
+      km: +$('t-km').value,
+      liter: +$('t-liter').value,
+      prijs: +$('t-prijs').value || 0
+    };
+    if (!(t.km > 0 && t.liter > 0)) return alert('Vul een km-stand en liters in.');
+    data.tanken.push(t);
+    if (t.km > data.km) data.km = t.km;
+    bewaar();
+    e.target.reset();
+    vulDefaults();
+    renderAlles();
+  }
+
+  // Onderhoud
+  function renderOnderhoud() {
+    const regels = data.onderhoud
+      .map((r, i) => ({ ...r, _i: i }))
+      .reverse()
+      .map(r => `
+        <tr>
+          <td>${esc(r.datum)}</td>
+          <td class="r">${fmt(r.km, 0)}</td>
+          <td>${esc(r.soort)}</td>
+          <td>${esc(r.omschrijving)}</td>
+          <td class="r">${fmt(r.kosten)}</td>
+          <td><button class="gevaar" onclick="verwijder('onderhoud', ${r._i})" title="Verwijderen">✕</button></td>
+        </tr>`).join('');
+
+    $('onderhoudTabel').innerHTML = `
+      <tr><th>Datum</th><th class="r">Km</th><th>Soort</th><th>Omschrijving</th><th class="r">Kosten €</th><th></th></tr>
+      ${regels || '<tr><td colspan="6">Nog geen onderhoud geregistreerd.</td></tr>'}`;
+  }
+
+  function voegOnderhoudToe(e) {
+    e.preventDefault();
+    data.onderhoud.push({
+      datum: $('o-datum').value,
+      km: +$('o-km').value || 0,
+      soort: $('o-soort').value,
+      omschrijving: $('o-omschr').value,
+      kosten: +$('o-kosten').value || 0
+    });
+    bewaar();
+    e.target.reset();
+    vulDefaults();
+    renderAlles();
+  }
+
+  // Mijlpalen
+  function renderMijl() {
+    const regels = MIJLPALEN.map(m => {
+      const gedaan = data.gedaan.includes(m);
+      const status = gedaan
+        ? '<span class="ok">Gedaan</span>'
+        : data.km >= m
+          ? '<span class="todo">Nu doen</span>'
+          : `Nog ${fmt(m - data.km, 0)} km`;
+      return `
+        <tr>
+          <td><input type="checkbox" ${gedaan ? 'checked' : ''} onchange="zetGedaan(${m}, this.checked)"></td>
+          <td class="r">${fmt(m, 0)} km</td>
+          <td>${status}</td>
+        </tr>`;
+    }).join('');
+    $('mijlTabel').innerHTML = `<tr><th>Gedaan</th><th class="r">Bij km</th><th>Status</th></tr>${regels}`;
+  }
+
+  function zetGedaan(m, aan) {
+    data.gedaan = aan
+      ? [...new Set([...data.gedaan, m])]
+      : data.gedaan.filter(x => x !== m);
+    bewaar();
+    renderMijl();
+  }
+
+  // Km-stand, verwijderen, back-up
+  function zetKm(e) {
+    e.preventDefault();
+    data.km = +$('g-km').value;
+    bewaar();
+    renderAlles();
+  }
+
+  function verwijder(soort, i) {
+    if (!confirm('Deze regel verwijderen?')) return;
+    data[soort].splice(i, 1);
+    bewaar();
+    renderAlles();
+  }
+
+  function exporteer() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'brommer-onderhoud-' + vandaag() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function importeer(ev) {
+    const bestand = ev.target.files[0];
+    if (!bestand) return;
+    const lezer = new FileReader();
+    lezer.onload = () => {
+      try {
+        data = { ...STANDAARD, ...JSON.parse(lezer.result) };
+        bewaar();
+        renderAlles();
+      } catch (e) {
+        alert('Dit bestand kan niet gelezen worden.');
+      }
+    };
+    lezer.readAsText(bestand);
+  }
+
+  // Weergave
+  function vulDefaults() {
+    $('t-datum').value = vandaag();
+    $('t-km').value = data.km;
+    $('o-datum').value = vandaag();
+    $('o-km').value = data.km;
+  }
+
+  function renderAlles() {
+    $('kopKm').textContent = 'Km-stand: ' + fmt(data.km, 0) + ' km';
+    renderTank();
+    renderOnderhoud();
+    renderMijl();
+    $('g-km').value = data.km;
+  }
+
+  $('tankForm').addEventListener('submit', voegTankToe);
+  $('onderhoudForm').addEventListener('submit', voegOnderhoudToe);
+  $('kmForm').addEventListener('submit', zetKm);
+  $('ghForm').addEventListener('submit', slaGitHubOp);
+
+  // Op een nieuw apparaat: haal de gegevens uit GitHub
+  if (!localStorage.getItem(KEY) && GH()) {
+    vanGitHub().then(renderAlles).catch(() => renderAlles());
+  }
+
+  vulDefaults();
+  renderAlles();
+
+  // Offline werken en installeren op het beginscherm
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
