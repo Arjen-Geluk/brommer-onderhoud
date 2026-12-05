@@ -79,6 +79,20 @@
       "omschrijving": "Aanschaf",
       "kosten": 0,
       "verhouding": "Standaard"
+    },
+    {
+      "datum": "2026-03-13",
+      "km": 580,
+      "soort": "Klepspeling",
+      "omschrijving": "Kleppenspeling gecontroleerd bij wissel naar 70cc (stelsleutel en voelermaatjes)",
+      "kosten": 0
+    },
+    {
+      "datum": "",
+      "km": 2500,
+      "soort": "Klepspeling",
+      "omschrijving": "Kleppenspeling gecontroleerd bij 2500 km (datum nog aan te vullen)",
+      "kosten": 0
     }
   ],
   "tandwielverhouding": "Spd2"
