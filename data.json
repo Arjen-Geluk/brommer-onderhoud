@@ -31,10 +31,10 @@
       "kosten": 0
     },
     {
-      "datum": "",
+      "datum": "2026-06-24",
       "km": 2500,
       "soort": "Onderhoud",
-      "omschrijving": "Spanbouten aangehaald bij 2500 km (datum nog aan te vullen)",
+      "omschrijving": "Spanbouten aangehaald bij 2500 km",
       "kosten": 0
     },
     {
@@ -88,17 +88,17 @@
       "kosten": 0
     },
     {
-      "datum": "",
+      "datum": "2026-06-24",
       "km": 2500,
       "soort": "Klepspeling",
-      "omschrijving": "Kleppenspeling gecontroleerd bij 2500 km (datum nog aan te vullen)",
+      "omschrijving": "Kleppenspeling gecontroleerd bij 2500 km",
       "kosten": 0
     },
     {
-      "datum": "",
+      "datum": "2026-06-24",
       "km": 2500,
       "soort": "Oliewissel",
-      "omschrijving": "Oliewissel bij 2500 km (datum nog aan te vullen)",
+      "omschrijving": "Oliewissel bij 2500 km",
       "kosten": 0
     },
     {
