@@ -107,6 +107,20 @@
       "soort": "Oliewissel",
       "omschrijving": "Oliewissel bij 1750 km",
       "kosten": 0
+    },
+    {
+      "datum": "2026-08-01",
+      "km": 4350,
+      "soort": "Oliewissel",
+      "omschrijving": "Oliewissel bij 4350 km",
+      "kosten": 0
+    },
+    {
+      "datum": "2026-08-01",
+      "km": 4350,
+      "soort": "Klepspeling",
+      "omschrijving": "Kleppenspeling gecontroleerd bij 4350 km",
+      "kosten": 0
     }
   ],
   "tandwielverhouding": "Spd2"
