@@ -101,6 +101,10 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
       </form>
       <p class="hulp">De km-stand staat al ingevuld met de laatste bekende stand. Het totaal, de km sinds de vorige tank en het verbruik worden automatisch berekend.</p>
     </div>
+    <div class="kaart" id="tankMeldingKaart" hidden>
+      <h2>Onderhoud aan de beurt</h2>
+      <ul id="tankMeldingen" class="hulp"></ul>
+    </div>
     <div class="kaart">
       <h2>Samenvatting</h2>
       <div class="stats" id="tankStats"></div>
@@ -444,6 +448,38 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     return confirm('Let op:\n\n- ' + w.join('\n- ') + '\n\nToch opslaan?');
   }
 
+  // Km-gebaseerde onderhoudsmeldingen (bron: handleidingen, zie Gegevens)
+  const ONDERHOUD_REGELS = [
+    { soort: 'Oliewissel', interval: 3000, eerste: 1000, naam: 'Motorolie verversen (elke 3000 km)' },
+    { soort: 'Bougie', interval: 8000, naam: 'Bougie vervangen (elke 8000 km)' },
+    { soort: 'Klepspeling', interval: 4000, eerste: 1000, naam: 'Kleppenspeling controleren (elke 4000 km)' }
+  ];
+
+  function onderhoudMeldingen(km) {
+    const meld = [];
+    ONDERHOUD_REGELS.forEach(r => {
+      const kms = data.onderhoud.filter(o => o.soort === r.soort && +o.km > 0).map(o => +o.km);
+      const laatste = kms.length ? Math.max(...kms) : null;
+      const volgende = laatste !== null ? laatste + r.interval : (r.eerste || r.interval);
+      if (km >= volgende - 300) {
+        meld.push({ naam: r.naam, volgende, laatste, over: km - volgende });
+      }
+    });
+    return meld;
+  }
+
+  function renderMeldingen() {
+    const meld = onderhoudMeldingen(data.km);
+    const kaart = $('tankMeldingKaart');
+    kaart.hidden = meld.length === 0;
+    $('tankMeldingen').innerHTML = meld.map(m => {
+      const status = m.over >= 0 ? `<b>over de grens</b> (${fmt(m.over, 0)} km)` : `binnenkort (${fmt(-m.over, 0)} km)`;
+      const bron = m.laatste !== null ? `laatst geregistreerd bij ${fmt(m.laatste, 0)} km` : 'nog geen registratie';
+      return `<li>${esc(m.naam)}: volgende bij ${fmt(m.volgende, 0)} km, ${status}; ${bron}</li>`;
+    }).join('');
+    return meld;
+  }
+
   function voegTankToe(e) {
     e.preventDefault();
     const t = {
@@ -461,6 +497,8 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     e.target.reset();
     vulDefaults();
     renderAlles();
+    const meld = renderMeldingen();
+    if (meld.length) alert('Onderhoud bij ' + fmt(data.km, 0) + ' km:\n- ' + meld.map(m => m.naam).join('\n- '));
   }
 
   // Onderhoud
@@ -556,6 +594,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1
     $('kopKm').textContent = 'Km-stand: ' + fmt(data.km, 0) + ' km';
     renderTank();
     renderOnderhoud();
+    renderMeldingen();
     $('g-km').value = data.km;
     renderTand();
   }
