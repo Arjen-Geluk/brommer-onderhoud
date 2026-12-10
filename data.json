@@ -1,5 +1,5 @@
 {
-  "km": 4050,
+  "km": 5050,
   "tanken": [],
   "onderhoud": [
     {
@@ -120,6 +120,13 @@
       "km": 4350,
       "soort": "Klepspeling",
       "omschrijving": "Kleppenspeling gecontroleerd bij 4350 km",
+      "kosten": 0
+    },
+    {
+      "datum": "2026-12-09",
+      "km": 5050,
+      "soort": "Ketting",
+      "omschrijving": "Gesmeerd",
       "kosten": 0
     }
   ],
